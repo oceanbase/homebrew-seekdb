@@ -25,7 +25,7 @@ brew install seekdb
 
 安装完成后，seekdb 会自动创建以下目录结构：
 - 数据目录: `/opt/homebrew/var/seekdb/data`
-- PID 文件: `/opt/homebrew/var/seekdb/run/seekdb.pid`
+- PID 文件: `/opt/homebrew/var/seekdb/data/run/seekdb.pid`
 - 日志文件: `/opt/homebrew/var/seekdb/data/log/seekdb.log`
 
 ## 使用方法
@@ -88,7 +88,7 @@ seekdb-status
 
 ```bash
 # 检查 PID 文件
-cat /opt/homebrew/var/seekdb/run/seekdb.pid
+cat /opt/homebrew/var/seekdb/data/run/seekdb.pid
 
 # 或使用 ps
 ps aux | grep seekdb
@@ -110,14 +110,14 @@ mycli -h 127.0.0.1 -P 2881 -u root
 
 ### Apple Silicon Mac (M1/M2/M3)
 - 数据目录: `/opt/homebrew/var/seekdb/data`
-- PID 文件: `/opt/homebrew/var/seekdb/run/seekdb.pid`
+- PID 文件: `/opt/homebrew/var/seekdb/data/run/seekdb.pid`
 - 日志文件: `/opt/homebrew/var/seekdb/data/log/seekdb.log`
 - 二进制文件: `/opt/homebrew/bin/seekdb`
 - 管理命令: `/opt/homebrew/bin/seekdb-start`, `/opt/homebrew/bin/seekdb-stop`, `/opt/homebrew/bin/seekdb-status`
 
 ### Intel Mac
 - 数据目录: `/usr/local/var/seekdb/data`
-- PID 文件: `/usr/local/var/seekdb/run/seekdb.pid`
+- PID 文件: `/usr/local/var/seekdb/data/run/seekdb.pid`
 - 日志文件: `/usr/local/var/seekdb/data/log/seekdb.log`
 - 二进制文件: `/usr/local/bin/seekdb`
 - 管理命令: `/usr/local/bin/seekdb-start`, `/usr/local/bin/seekdb-stop`, `/usr/local/bin/seekdb-status`
@@ -127,17 +127,6 @@ mycli -h 127.0.0.1 -P 2881 -u root
 | 端口 | 用途 |
 |------|------|
 | 2881 | MySQL 协议端口 |
-
-## 依赖项
-
-seekdb 依赖以下 Homebrew 包：
-- `zstd` - 压缩库
-- `utf8proc` - UTF-8 处理库
-- `thrift` - RPC 框架
-- `re2` - 正则表达式库
-- `brotli` - 压缩算法
-
-这些依赖会在安装 seekdb 时自动安装。
 
 ## 故障排除
 
@@ -160,10 +149,10 @@ cat /opt/homebrew/var/seekdb/data/log/seekdb.log
 3. **检查 PID 文件**:
 ```bash
 # 如果 PID 文件存在但进程不存在，可能是残留文件
-cat /opt/homebrew/var/seekdb/run/seekdb.pid
+cat /opt/homebrew/var/seekdb/data/run/seekdb.pid
 
 # 清理残留 PID 文件
-rm /opt/homebrew/var/seekdb/run/seekdb.pid
+rm /opt/homebrew/var/seekdb/data/run/seekdb.pid
 ```
 
 4. **检查磁盘空间**:
@@ -213,7 +202,7 @@ rm -rf /opt/homebrew/var/seekdb
 
 ## 版本信息
 
-- 当前版本: 1.4.0.0
+- 当前版本: 1.4.1.0
 - Homepage: https://github.com/oceanbase/seekdb
 - License: Apache-2.0
 

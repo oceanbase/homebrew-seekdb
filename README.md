@@ -25,7 +25,7 @@ brew install seekdb
 
 After installation, SeekDB will automatically create the following directory structure:
 - Data directory: `/opt/homebrew/var/seekdb/data`
-- PID file: `/opt/homebrew/var/seekdb/run/seekdb.pid`
+- PID file: `/opt/homebrew/var/seekdb/data/run/seekdb.pid`
 - Log file: `/opt/homebrew/var/seekdb/data/log/seekdb.log`
 
 ## Usage
@@ -89,7 +89,7 @@ This will display:
 
 ```bash
 # Check PID file
-cat /opt/homebrew/var/seekdb/run/seekdb.pid
+cat /opt/homebrew/var/seekdb/data/run/seekdb.pid
 
 # Or use ps
 ps aux | grep seekdb
@@ -111,14 +111,14 @@ When installed via Homebrew, the default paths are as follows:
 
 ### Apple Silicon Mac (M1/M2/M3)
 - Data directory: `/opt/homebrew/var/seekdb/data`
-- PID file: `/opt/homebrew/var/seekdb/run/seekdb.pid`
+- PID file: `/opt/homebrew/var/seekdb/data/run/seekdb.pid`
 - Log file: `/opt/homebrew/var/seekdb/data/log/seekdb.log`
 - Binary file: `/opt/homebrew/bin/seekdb`
 - Management commands: `/opt/homebrew/bin/seekdb-start`, `/opt/homebrew/bin/seekdb-stop`, `/opt/homebrew/bin/seekdb-status`
 
 ### Intel Mac
 - Data directory: `/usr/local/var/seekdb/data`
-- PID file: `/usr/local/var/seekdb/run/seekdb.pid`
+- PID file: `/usr/local/var/seekdb/data/run/seekdb.pid`
 - Log file: `/usr/local/var/seekdb/data/log/seekdb.log`
 - Binary file: `/usr/local/bin/seekdb`
 - Management commands: `/usr/local/bin/seekdb-start`, `/usr/local/bin/seekdb-stop`, `/usr/local/bin/seekdb-status`
@@ -128,17 +128,6 @@ When installed via Homebrew, the default paths are as follows:
 | Port | Purpose |
 |------|---------|
 | 2881 | MySQL protocol port |
-
-## Dependencies
-
-SeekDB depends on the following Homebrew packages:
-- `zstd` - Compression library
-- `utf8proc` - UTF-8 processing library
-- `thrift` - RPC framework
-- `re2` - Regular expression library
-- `brotli` - Compression algorithm
-
-These dependencies will be automatically installed when installing seekdb.
 
 ## Troubleshooting
 
@@ -161,10 +150,10 @@ cat /opt/homebrew/var/seekdb/data/log/seekdb.log
 3. **Check PID file**:
 ```bash
 # If PID file exists but process doesn't, it might be a stale file
-cat /opt/homebrew/var/seekdb/run/seekdb.pid
+cat /opt/homebrew/var/seekdb/data/run/seekdb.pid
 
 # Clean up stale PID file
-rm /opt/homebrew/var/seekdb/run/seekdb.pid
+rm /opt/homebrew/var/seekdb/data/run/seekdb.pid
 ```
 
 4. **Check disk space**:
@@ -214,7 +203,7 @@ rm -rf /opt/homebrew/var/seekdb
 
 ## Version Information
 
-- Current version: 1.4.0.0
+- Current version: 1.4.1.0
 - Homepage: https://github.com/oceanbase/seekdb
 - License: Apache-2.0
 

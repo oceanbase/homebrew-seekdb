@@ -1,47 +1,21 @@
 class Seekdb < Formula
   desc "AI-Native Search Database - OceanBase seekdb"
   homepage "https://github.com/oceanbase/seekdb"
-  url "https://mirrors.oceanbase.com/oceanbase/community/stable/darwin/15/arm64/seekdb-1.4.0.0-100000172026082615-macos15-arm64.tar.gz"
-  version "1.4.0.0"
-  sha256 "7ecb744e57f1453c369e37c4411f0e46baeeb0358b23aa263c3f5f5172daef81"
+  url "https://mirrors.aliyun.com/oceanbase/community/stable/darwin/15/arm64/seekdb-1.4.1.0-20261125T064659Z-macos15-arm64.tar.gz"
+  version "1.4.1.0"
+  sha256 "5c7fa767bf932e854a0ff391e234c1670383d403cc3ae7ae11be6cc907817902"
   license "Apache-2.0"
   depends_on arch: :arm64
-  depends_on "brotli"
   depends_on macos: :sequoia
-  depends_on "re2"
-  depends_on "thrift"
-  depends_on "utf8proc"
-  depends_on "zstd"
 
   def install
-    # Install binaries from usr/bin/
-    bin.install "usr/bin/seekdb"
-
-    # seekdb is linked against an absolute path /opt/homebrew/opt/thrift/lib/libthrift-0.22.0.dylib.
-    # If the currently installed thrift no longer ships that exact file (e.g. 0.23.0
-    # only provides libthrift-0.23.0.dylib), stage a symlink with the old name
-    # inside our own keg so dyld's DYLD_FALLBACK_LIBRARY_PATH lookup can find it.
-    # The wrapper start script wires up DYLD_FALLBACK_LIBRARY_PATH at runtime.
-    # We do NOT rewrite the binary itself, so its Apple code signature stays intact.
-    # Remove once seekdb is rebuilt against current thrift.
-    thrift_lib = Formula["thrift"].opt_lib
-    expected_dylib = "libthrift-0.22.0.dylib"
-    unless (thrift_lib/expected_dylib).exist?
-      current_dylib = Dir["#{thrift_lib}/libthrift-*.dylib"].first
-      if current_dylib
-        (libexec/"compat").mkpath
-        ln_sf current_dylib, libexec/"compat"/expected_dylib
-      end
-    end
-
-    # Install config files from etc/seekdb/
-    (etc/"seekdb").install Dir["etc/seekdb/*"]
-
-    # Install helper scripts from usr/libexec/seekdb/
-    (libexec/"seekdb").install Dir["usr/libexec/seekdb/*"]
-
-    # Install share files from usr/share/seekdb/
-    pkgshare.install Dir["usr/share/seekdb/*"]
+    # Homebrew may strip the archive's outer opt directory during staging.
+    package = Pathname(Dir["**/bin/seekdb"].fetch(0)).dirname.parent
+    bin.install package/"bin/seekdb"
+    inreplace package/"etc/seekdb/seekdb.cnf", "/opt/seekdb/var/seekdb/data", (var/"seekdb/data").to_s
+    (etc/"seekdb").install (package/"etc/seekdb").children
+    libexec.install package/"libexec/seekdb"
+    pkgshare.install (package/"share/seekdb").children
 
     # Create data directories
     (var/"seekdb").mkpath
@@ -77,10 +51,6 @@ class Seekdb < Formula
       SEEKDB_PID_FILE="#{var}/seekdb/data/run/seekdb.pid"
       SEEKDB_LOG_FILE="#{var}/seekdb/data/log/seekdb.log"
 
-      # Let dyld fall back to bundled shims (e.g. libthrift-0.22.0.dylib pointing
-      # at the current thrift) when the hardcoded version is gone from /opt/homebrew.
-      export DYLD_FALLBACK_LIBRARY_PATH="#{libexec}/compat:${DYLD_FALLBACK_LIBRARY_PATH:-/usr/local/lib:/lib:/usr/lib}"
-
       # check if already running
       if [[ -f "$SEEKDB_PID_FILE" ]] && kill -0 "$(cat "$SEEKDB_PID_FILE")" 2>/dev/null; then
         echo "seekdb is already running (PID: $(cat "$SEEKDB_PID_FILE"))"
@@ -98,7 +68,7 @@ class Seekdb < Formula
       echo "Log file: $SEEKDB_LOG_FILE"
 
       # start seekdb
-      "$SEEKDB_BIN" --nodaemon --base-dir="$SEEKDB_DATA_DIR" --parameter cpu_count=4 --parameter memory_limit=2G > "$SEEKDB_LOG_FILE" 2>&1 &
+      "$SEEKDB_BIN" --nodaemon --base-dir="$SEEKDB_DATA_DIR" --parameter cpu_count=4 --parameter memory_budget=2G > "$SEEKDB_LOG_FILE" 2>&1 &
 
       # Loop to check startup status, wait up to 60 seconds
       MAX_WAIT=60
